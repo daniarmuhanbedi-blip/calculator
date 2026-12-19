@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RootLab · Корни уравнения</title>
+  <link rel="icon" href="lab/mark.svg">
+  <link rel="stylesheet" href="lab/style.css">
+  <script defer src="lab/solver.js"></script>
+  <script defer src="lab/plot.js"></script>
+  <script defer src="lab/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="lab/mark.svg" width="38" height="38" alt="">RootLab</div>
+      <span class="tagline" data-en="Polynomial explorer">Лаборатория уравнений</span>
+      <div class="languages" role="group" aria-label="Language">
+        <button lang="ru" data-lang="ru" aria-pressed="true">RU</button>
+        <button lang="en" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="source" href="https://github.com/daniarmuhanbedi-blip/calculator" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/></svg>GitHub
+      </a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1 data-en="Equation roots">Корни уравнения</h1>
+      <div id="presets" role="group" aria-label="Примеры / Examples"></div>
+    </div>
+
+    <div class="workspace">
+      <section class="card graph">
+        <div class="toolbar">
+          <h2 id="equation"></h2>
+          <div class="zoom">
+            <button id="out" aria-label="Уменьшить / Zoom out">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+            </button>
+            <button id="fit" aria-label="Показать весь график / Fit graph">
+              <svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></svg>
+            </button>
+            <button id="in" aria-label="Увеличить / Zoom in">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+            </button>
+          </div>
+        </div>
+        <svg id="plot" role="img" tabindex="0"></svg>
+        <div class="legend">
+          <span><b class="line"></b><span data-en="Function">Функция</span></span>
+          <span><b class="point"></b><span data-en="Roots">Корни</span></span>
+          <output id="coords"></output>
+        </div>
+      </section>
+      <section class="card controls">
+        <div class="head">
+          <h2 data-en="Coefficients">Коэффициенты</h2>
+          <button id="reset">
+            <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+            <span data-en="Reset">Сбросить</span>
+          </button>
+        </div>
+        <div class="formula"><i>a</i>x³ + <i>b</i>x² + <i>c</i>x + <i>d</i> = 0</div>
+        <div id="sliders"></div>
+        <p id="limits" data-en="Integer values from −50 to 50">Целые числа от −50 до 50</p>
+      </section>
+      <section class="answer" aria-live="polite" aria-atomic="true">
+        <div class="head">
+          <h2 data-en="Real roots">Действительные корни</h2>
+          <span id="count"></span>
+        </div>
+        <div id="roots"></div>
+      </section>
+    </div>
+
+    <section class="card comparison">
+      <div class="compare-icon">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M6 5v22m10-22v22M26 5v22M3 16h26" stroke-dasharray="2 3" opacity=".48"/>
+          <path d="M2 25Q6 9 11 12t9 8Q26 25 30 6" stroke-width="2.4"/>
+          <circle cx="16" cy="16" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="blurb">
+        <h2 id="compareTitle"></h2>
+        <p id="compareText"></p>
+      </div>
+      <button class="primary" id="explain"><span data-en="See how it works">Разобрать решение</span>
+        <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </button>
+    </section>
+    <noscript>Включите JavaScript для работы с графиком. Enable JavaScript to use the graph.</noscript>
+  </main>
+
+  <dialog id="details" aria-labelledby="stepsTitle">
+    <div class="head">
+      <h2 id="stepsTitle" data-en="Inside the solver">Как найден ответ</h2>
+      <button id="close" aria-label="Закрыть / Close">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <p id="detailFormula"></p>
+    <h3 data-en="1. Fixed grid">1. Поиск по сетке</h3>
+    <p id="gridMethod"></p>
+    <h3 data-en="2. Root isolation">2. Поиск корней</h3>
+    <p id="solutionMethod"></p>
+    <section id="walk">
+      <h3 data-en="3. Bisection trace">3. Деление отрезка пополам</h3>
+      <div id="choices"></div>
+      <div id="trace">
+        <label for="step" id="stepText"></label>
+        <input type="range" id="step" min="1" step="1">
+        <div class="numbers">
+          <div><span data-en="Left bound">Слева</span><b id="lo"></b></div>
+          <div><span data-en="Midpoint">Середина</span><b id="mid"></b></div>
+          <div><span data-en="Right bound">Справа</span><b id="hi"></b></div>
+        </div>
+        <p id="reason"></p>
+      </div>
+    </section>
+    <p class="note" data-en="This lab works with real roots of polynomials of degree up to three. A root is listed once, with its multiplicity.">Лаборатория ищет действительные корни многочленов до третьей степени включительно. Каждый корень указан один раз с учётом кратности.</p>
+  </dialog>
+</body>
+</html>
