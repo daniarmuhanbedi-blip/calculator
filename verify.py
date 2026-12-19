@@ -91,6 +91,8 @@ def corpus(count, seed):
             key = tuple(sign * x for x in case.coefficients)
             if key not in fixed:
                 pool[key] = Case(key, case.expected)
+    if count is None:
+        return [*REGRESSIONS, *pool.values()]
     if not len(fixed) <= count <= len(fixed) + len(pool):
         raise ValueError(f"Choose a count from {len(fixed)} to {len(fixed) + len(pool)}")
     return [*REGRESSIONS, *rng.sample(list(pool.values()), count - len(fixed))]
@@ -147,19 +149,22 @@ def show_java_baseline():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--count", type=int, default=1000, help="Total number of distinct cases")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--count", type=int, default=1000, help="Total number of distinct cases")
+    selection.add_argument("--all", action="store_true", help="Use the full generated corpus")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--report", type=Path, help="Write a JSON summary and any counterexamples")
     parser.add_argument("--java", action="store_true", help="Also print the original Java baseline")
     args = parser.parse_args()
     try:
-        cases = corpus(args.count, args.seed)
+        cases = corpus(None if args.all else args.count, args.seed)
         failures = run(cases)
         report = {
-            "seed": args.seed, "cases": len(cases), "passed": len(cases) - len(failures),
+            "seed": None if args.all else args.seed, "cases": len(cases), "passed": len(cases) - len(failures),
             "absolute_tolerance": TOLERANCE, "failures": failures,
         }
-        print(f"{report['passed']}/{len(cases)} passed (seed={args.seed}, tolerance={TOLERANCE})")
+        source = "full corpus" if args.all else f"seed={args.seed}"
+        print(f"{report['passed']}/{len(cases)} passed ({source}, tolerance={TOLERANCE})")
         if failures:
             print(json.dumps(failures[0]), file=sys.stderr)
         if args.report:

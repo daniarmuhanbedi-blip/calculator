@@ -116,6 +116,13 @@ function render() {
       (missed > 0
         ? t('Смена знака не всегда видна между соседними точками.', 'Two adjacent values need not have opposite signs at a root.')
         : t('Оба метода дали одинаковое число корней.', 'Both methods found the same number of roots.'));
+  if (!all && !n && !grid) {
+    $('compareText').textContent = t('Оба метода не нашли действительных корней.',
+      'Neither method found real roots.');
+  } else if (grid > n) {
+    $('compareText').textContent = t('Сетка обнаружила больше смен знака, чем найдено корней. Вблизи нуля возможно влияние округления.',
+      'The grid found extra sign changes. Rounding near zero can affect this comparison.');
+  }
   plot.update(p, result);
 }
 

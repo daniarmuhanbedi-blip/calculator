@@ -28,6 +28,11 @@ class OracleTest(unittest.TestCase):
         self.assertIsNone(verify.compare(case, {"kind": "finite", "roots": [[1.000000001, 2]]}))
         self.assertIsNotNone(verify.compare(verify.REGRESSIONS[-1], {"kind": "finite", "roots": []}))
 
+    def test_whole_corpus_includes_seeded_cases(self):
+        full = verify.corpus(None, 42)
+        self.assertEqual(len(full), len(set(case.coefficients for case in full)))
+        self.assertTrue(set(verify.corpus(1000, 18)).issubset(set(full)))
+
     def test_seed_is_reproducible_and_cases_are_distinct(self):
         cases = verify.corpus(1000, 42)
         self.assertEqual(cases, verify.corpus(1000, 42))
